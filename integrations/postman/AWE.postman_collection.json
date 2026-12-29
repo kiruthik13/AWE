@@ -1,0 +1,56 @@
+{
+  "info": {
+    "name": "AWE — Activity Workflow Engine V3.1",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api/v1" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth — Dev Token",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/dev-token",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"tenantCode\":\"ACME\",\"subjectRef\":\"admin-01\"}" }
+      }
+    },
+    {
+      "name": "Health Check",
+      "request": { "method": "GET", "url": "http://localhost:5000/health" }
+    },
+    {
+      "name": "Dashboard — Admin",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/dashboards/admin",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+      }
+    },
+    {
+      "name": "Integration — Discover Published Workflows",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/integration/workflows",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+      }
+    },
+    {
+      "name": "Integration — Start Workflow (Idempotent)",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/integration/workflows/start",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"workflowDefId\":1,\"businessRef\":\"INV-2026-100\",\"requestKey\":\"inv-100-start\",\"defaultPriority\":3}"
+        }
+      }
+    }
+  ]
+}

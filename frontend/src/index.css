@@ -1,0 +1,163 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    @apply bg-[#f7f8fa] text-[14px] text-gray-900 antialiased;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    @apply text-gray-900 tracking-tight;
+  }
+
+  h1 {
+    @apply text-[22px] font-semibold leading-tight;
+  }
+
+  h2 {
+    @apply font-semibold;
+  }
+
+  code, pre, .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-feature-settings: "liga" 0;
+  }
+
+  table thead tr {
+    @apply bg-gray-50;
+  }
+  table thead th {
+    @apply border-b border-gray-200 px-4 py-2.5 text-left text-[11px] font-medium uppercase tracking-wider text-gray-500;
+  }
+  table tbody td {
+    @apply border-b border-gray-100 px-4 py-3 text-[13px] text-gray-700;
+  }
+  table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+  table tbody tr {
+    @apply transition-colors duration-150 hover:bg-gray-50/80;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-gray-300 transition-colors;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-gray-400;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-lg border border-gray-200 bg-white;
+  }
+
+  .card-hover {
+    @apply transition-all duration-200 ease-out hover:-translate-y-[1px] hover:border-gray-300 hover:shadow-[0_4px_12px_-4px_rgba(17,24,39,0.08)] active:translate-y-0;
+  }
+
+  .stat-value {
+    @apply tabular-nums tracking-tight leading-none;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-md bg-blue-600 px-3.5 py-2 text-[13px] font-medium text-white shadow-sm transition-all duration-150 hover:bg-blue-700 active:scale-[0.97] focus:outline-none focus:ring-2 focus:ring-blue-500/30 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-md border border-gray-300 bg-white px-3.5 py-2 text-[13px] font-medium text-gray-700 shadow-sm transition-all duration-150 hover:bg-gray-50 hover:text-gray-900 active:scale-[0.97] focus:outline-none focus:ring-2 focus:ring-gray-200 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .input {
+    @apply w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-[13.5px] text-gray-900 shadow-sm placeholder:text-gray-400 transition-all duration-150 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/15;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1.5 rounded px-2 py-0.5 text-[11px] font-medium;
+  }
+
+  .page-fade {
+    animation: aweRise 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-rise {
+    animation: aweRise 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-backdrop {
+    animation: aweFade 0.18s ease-out both;
+  }
+
+  .animate-modal {
+    animation: aweModalIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .animate-bar {
+    transform-origin: left;
+    animation: aweBarGrow 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes aweFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes aweRise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes aweModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes aweBarGrow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-fade,
+  .animate-rise,
+  .animate-backdrop,
+  .animate-modal,
+  .animate-bar {
+    animation: none !important;
+  }
+  .card-hover {
+    transition: none !important;
+  }
+}

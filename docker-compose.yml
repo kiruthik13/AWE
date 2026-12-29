@@ -1,0 +1,74 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: awe-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-awe_db}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - awe_pgdata:/var/lib/postgresql/data
+      - ./database/schema/AWE-V3.1.sql:/docker-entrypoint-initdb.d/01-AWE-V3.1.sql:ro
+      - ./database/schema/AWE-RLS.sql:/docker-entrypoint-initdb.d/02-AWE-RLS.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-awe_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: ../deployment/docker/api.Dockerfile
+    container_name: awe-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__AweDatabase: Host=postgres;Port=5432;Database=${POSTGRES_DB:-awe_db};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:-postgres}
+      Authentication__Authority: ${OIDC_AUTHORITY:-}
+      Authentication__Audience: ${OIDC_AUDIENCE:-awe-api}
+      Authentication__JwtSigningKey: ${JWT_SIGNING_KEY:-CHANGE_ME_MIN_32_CHARS_LONG_DEV_SECRET_KEY}
+      Cors__AllowedOrigins__0: ${FRONTEND_URL:-http://localhost:5173}
+    ports:
+      - "${API_PORT:-5000}:8080"
+
+  worker:
+    build:
+      context: ./backend
+      dockerfile: ../deployment/docker/worker.Dockerfile
+    container_name: awe-worker
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      api:
+        condition: service_started
+    environment:
+      DOTNET_ENVIRONMENT: Development
+      ConnectionStrings__AweDatabase: Host=postgres;Port=5432;Database=${POSTGRES_DB:-awe_db};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:-postgres}
+      SignalR__HubUrl: http://api:8080/hubs/notifications
+      Smtp__Host: ${SMTP_HOST:-localhost}
+      Smtp__Port: ${SMTP_PORT:-1025}
+      Smtp__FromAddress: ${SMTP_FROM:-noreply@awe.local}
+      Worker__PollIntervalSeconds: ${WORKER_POLL_SECONDS:-10}
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: ../../deployment/docker/web.Dockerfile
+    container_name: awe-frontend
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "${FRONTEND_PORT:-5173}:80"
+
+volumes:
+  awe_pgdata:

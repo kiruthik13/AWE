@@ -1,0 +1,70 @@
+server:
+  port: 5000
+
+spring:
+  application:
+    name: awe-backend
+  datasource:
+    url: ${AWE_DB_URL:jdbc:postgresql://127.0.0.1:5432/awe_dev}
+    username: ${AWE_DB_USER:awe_app}
+    password: ${AWE_DB_PASSWORD:admin123}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 15
+      minimum-idle: 2
+      connection-timeout: 15000
+  jpa:
+    hibernate:
+      # Hibernate ORM schema strategy: validate (default, protects 23 tables / 242 columns) or update
+      ddl-auto: ${AWE_HIBERNATE_DDL:validate}
+    open-in-view: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: false
+        jdbc:
+          time_zone: UTC
+  mail:
+    host: ${AWE_SMTP_HOST:127.0.0.1}
+    port: ${AWE_SMTP_PORT:1025}
+    properties:
+      mail:
+        smtp:
+          auth: false
+          starttls:
+            enable: false
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
+awe:
+  jwt:
+    issuer: ${AWE_JWT_ISSUER:awe-local-dev}
+    audience: ${AWE_JWT_AUDIENCE:awe-api}
+    secret: ${AWE_JWT_SECRET:AWE-Dev-Only-Signing-Key-Change-In-Production-2026-32Bytes!}
+    expiration-hours: 12
+  cors:
+    allowed-origins:
+      - http://localhost:5173
+      - http://127.0.0.1:5173
+  dev-auth:
+    enabled: ${AWE_DEV_AUTH_ENABLED:true}
+  worker:
+    enabled: ${AWE_WORKER_ENABLED:true}
+    sla-poll-ms: 15000
+    notification-poll-ms: 10000
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
